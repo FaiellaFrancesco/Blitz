@@ -1,3 +1,6 @@
-
-
-*.cvs
+.venv/
+uploaded_files/
+*.csv
+*.xlsx
+*.xls
+__pycache__/
