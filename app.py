@@ -6,11 +6,11 @@ Le schermate sono in screens.py, i calcoli in stats.py, l'aspetto in style.py.
 import pandas as pd
 import streamlit as st
 
-import archive
-import encryption as crypt
-import excel
-import screens
-import style
+from storage import archive
+from storage import encryption as crypt
+from finance import excel
+from ui import screens
+from ui import style
 
 st.set_page_config(page_title="Blitz", page_icon="⚡", layout="wide",
                    initial_sidebar_state="expanded")

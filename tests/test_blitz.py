@@ -6,9 +6,9 @@ import pandas as pd
 import pytest
 from openpyxl import load_workbook
 
-import excel
-import read_csv as banche
-import regole as reg
+from finance import excel
+from finance import read_csv as banche
+from finance import regole as reg
 
 VUOTO = pd.DataFrame(columns=excel.MOVIMENTI)
 NESSUN_INVESTIMENTO = pd.DataFrame(columns=excel.INVESTIMENTI)

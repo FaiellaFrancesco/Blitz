@@ -1,9 +1,9 @@
 """Prove sui calcoli di Mese e Anno. Avvio: python3 -m pytest test_stats.py"""
 import pandas as pd
 
-import regole as reg
-import stats
-from screens import reopen_transfers
+from finance import regole as reg
+from finance import stats
+from ui.screens import reopen_transfers
 
 
 def movements(rows):

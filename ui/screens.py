@@ -2,12 +2,12 @@
 import pandas as pd
 import streamlit as st
 
-import read_csv as banche
-import regole as reg
-import stats
-import style
-from archive import go_to, read_archive, save_archive
-from style import euro, month_name
+from finance import read_csv as banche
+from finance import regole as reg
+from finance import stats
+from ui import style
+from storage.archive import go_to, read_archive, save_archive
+from ui.style import euro, month_name
 
 DATE = st.column_config.DateColumn(format="DD/MM/YYYY")
 MONEY = st.column_config.NumberColumn(format="euro")

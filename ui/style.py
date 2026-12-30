@@ -3,7 +3,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from excel import MESI
+from finance.excel import MESI
 
 EXPENSE_COLOR, INCOME_COLOR, INVEST_COLOR = "#C98500", "#3987E5", "#199E70"
 TEXT_COLOR, GRID_COLOR = "#B4BDCC", "#2A3448"

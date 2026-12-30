@@ -12,7 +12,7 @@ from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from regole import CATEGORIE, DA_CONTROLLARE, REGOLE_PERSONE, TIPI
+from finance.regole import CATEGORIE, DA_CONTROLLARE, REGOLE_PERSONE, TIPI
 
 MOVIMENTI = ["Data", "Conto", "Tipo", "Categoria", "Descrizione", "Importo",
              "Genere", "Persona", "MCC", "Quando", "ID"]
