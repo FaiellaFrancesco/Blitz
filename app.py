@@ -5,7 +5,7 @@ I file caricati restano in memoria e non vengono salvati su disco.
 """
 import pandas as pd
 import streamlit as st
-
+import encryption as crypt
 import excel
 import read_csv as banche
 import regole as reg
@@ -36,23 +36,43 @@ def chiedi_colonne(df, nome):
     return {"conto": conto.strip(), "data": data, "descrizione": descrizione, **scelte}
 
 
+def unlock():
+    #Chiedo la password prima di entrare e creare
+    if "data_key" in st.session_state:
+        return
+    first_time = not crypt.vault_exists()
+    with st.form("login"):
+        password = st.text_input("Password", type="password")
+        repeated = st.text_input("Ripeti la password", type="password") if first_time else password
+        submitted = st.form_submit_button("Crea archivio" if first_time else "Apri")
+    if not submitted:
+        st.stop()
+    if first_time and (len(password) < crypt.PASSWORD_MIN_LENGTH or password != repeated):
+        st.error(f"Servono almeno {crypt.PASSWORD_MIN_LENGTH} caratteri e le due password devono essere uguali.")
+        st.stop()
+    try:
+        if first_time:
+            data = excel.crea_excel(pd.DataFrame(columns=excel.MOVIMENTI),
+                                    pd.DataFrame(columns=excel.INVESTIMENTI), [], {})
+            data_key = crypt.create_vault(password, data)
+        else:
+            data, data_key = crypt.open_vault(password)
+    except (crypt.WrongPassword, crypt.DamagedVault) as error:
+        st.error(str(error))
+        st.stop()
+    st.session_state.data = data
+    st.session_state.data_key = data_key
+    st.session_state.round = 0
+    st.rerun()
+
+unlock()
+current_round = st.session_state.round
+
 # ---------- 1. File ----------
 
-sinistra, destra = st.columns(2)
-estratti = sinistra.file_uploader("1. Estratti conto (uno o più file)",
-                                  type=["csv", "xlsx", "xls"], accept_multiple_files=True)
-precedente = destra.file_uploader("2. Il tuo Excel di Blitz (la prima volta lascialo vuoto)",
-                                  type=["xlsx"])
-
-vecchi = pd.DataFrame(columns=excel.MOVIMENTI)
-investimenti = pd.DataFrame(columns=excel.INVESTIMENTI)
-regole_salvate, banche_note = [], {}
-if precedente:
-    try:
-        vecchi, investimenti, regole_salvate, banche_note = excel.leggi_excel(precedente.getvalue())
-    except Exception as errore:
-        st.error(f"Non riesco a leggere l'Excel: {errore}")
-        st.stop()
+estratti = st.file_uploader("Estratti conto (uno o più file)", type=["csv", "xlsx", "xls"],
+                            accept_multiple_files=True, key=f"files-{current_round}")
+vecchi, investimenti, regole_salvate, banche_note = excel.leggi_excel(st.session_state.data)
 
 nuovi, incompleti = [], False
 for file in estratti:
@@ -142,6 +162,12 @@ if len(spese):
     b.write("**Spese per categoria (€)**")
     b.bar_chart(-spese.groupby("Categoria")["Importo"].sum(), horizontal=True, sort="-Importo")
 
-st.download_button("Scarica l'Excel aggiornato",
-                   excel.crea_excel(mov, investimenti, regole, banche_note),
-                   file_name="Blitz.xlsx", type="primary")
+new_excel = excel.crea_excel(mov, investimenti, regole, banche_note)
+
+if st.button("Salva nell'archivio", type="primary"):
+    encryption.save_vault(new_excel, st.session_state.data_key)
+    st.session_state.data = new_excel
+    st.session_state.round += 1
+    st.rerun()
+
+st.download_button("Esporta una copia dell'Excel", new_excel, file_name="Blitz.xlsx")
