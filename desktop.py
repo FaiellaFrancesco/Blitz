@@ -46,7 +46,7 @@ def main():
         wait_until_ready(server, port)
         webview.settings["ALLOW_DOWNLOADS"] = True  # serve per "Esporta"
         webview.create_window("Blitz", f"http://127.0.0.1:{port}",
-                              width=1200, height=800, min_size=(800, 600))
+                              width=1200, height=820, min_size=(960, 640))
         webview.start()  # resta qui finche' la finestra e' aperta
     finally:
         server.terminate()
