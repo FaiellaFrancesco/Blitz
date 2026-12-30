@@ -9,6 +9,7 @@ import encryption as crypt
 import excel
 import read_csv as banche
 import regole as reg
+import backup
 
 
 st.set_page_config(page_title="Blitz", page_icon="⚡", layout="wide")
@@ -166,7 +167,7 @@ if len(spese):
 new_excel = excel.crea_excel(mov, investimenti, regole, banche_note)
 
 if st.button("Salva nell'archivio", type="primary"):
-    crypt.save_vault(new_excel, st.session_state.data_key)
+    backup.save_with_backup(new_excel, st.session_state.data_key)
     st.session_state.data = new_excel
     st.session_state.round += 1
     st.rerun()
