@@ -1,6 +1,6 @@
 import shutil
 
-import encryption as crypt
+from storage import encryption as crypt
 
 BACKUP_FILE = crypt.VAULT_FILE.parent / "backups" / "vault_previous.blitz"
 

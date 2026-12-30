@@ -5,8 +5,8 @@ da capo, e resta solo quello che c'e' li' dentro.
 """
 import streamlit as st
 
-import backup
-import excel
+from storage import backup
+from finance import excel
 
 LOCK = "Blocca"
 

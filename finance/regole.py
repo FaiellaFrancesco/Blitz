@@ -4,7 +4,7 @@ import re
 
 import pandas as pd
 
-from read_csv import chiave_persona
+from finance.read_csv import chiave_persona
 
 DA_CONTROLLARE = "Da controllare"
 MIEI_CONTI = "Tra i miei conti"
