@@ -6,6 +6,7 @@ scelte e regole sulle persone. Non serve nessun altro file.
 import io
 
 import pandas as pd
+from datetime import date 
 from openpyxl import Workbook, load_workbook
 from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import Font, PatternFill
@@ -144,7 +145,7 @@ def riepilogo(foglio, anno):
 def crea_excel(mov, investimenti, regole, banche):
     """Restituisce il contenuto del file, pronto da scaricare."""
     libro = Workbook()
-    anno = int(mov["Data"].max().year)
+    anno = date.today().year if mov.empty else int(mov["Data"].max().year)
     riepilogo(libro.active, anno)
     libro.active.title = "Riepilogo"
 
@@ -156,7 +157,7 @@ def crea_excel(mov, investimenti, regole, banche):
     formato(foglio, "J", "yyyy-mm-dd hh:mm:ss")
     for lettera in NASCOSTE:
         foglio.column_dimensions[lettera].hidden = True
-    ultima = foglio.max_row
+    ultima = max(2, foglio.max_row)
     tendina(foglio, f"C2:C{ultima}", f"Liste!$A$1:$A${len(TIPI)}")
     tendina(foglio, f"D2:D{ultima}", f"Liste!$B$1:$B${len(CATEGORIE)}")
     for cella in foglio["D"][1:]:
