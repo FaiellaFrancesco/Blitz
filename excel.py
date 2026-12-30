@@ -4,6 +4,7 @@ L'Excel e' anche la memoria del programma: contiene movimenti, categorie
 scelte e regole sulle persone. Non serve nessun altro file.
 """
 import io
+from datetime import date
 
 import pandas as pd
 from openpyxl import Workbook, load_workbook
@@ -63,13 +64,14 @@ def leggi_excel(contenuto):
 
 def scrivi_tabella(foglio, dati, larghezze):
     foglio.append(list(dati.columns))
-    for riga in dati.itertuples(index=False):
+    for numero, riga in enumerate(dati.itertuples(index=False), 2):
         foglio.append([None if pd.isna(v) else
                        v.to_pydatetime() if isinstance(v, pd.Timestamp) else v
                        for v in riga])
         # Sicurezza: un testo che inizia con "=" resta testo. Altrimenti chi ti
         # manda un bonifico con una formula nel nome la farebbe eseguire a Excel.
-        for cella in foglio[foglio.max_row]:
+        for colonna in range(1, len(riga) + 1):
+            cella = foglio.cell(numero, colonna)
             if cella.data_type == "f":
                 cella.data_type = "s"
     for cella in foglio[1]:
@@ -144,7 +146,7 @@ def riepilogo(foglio, anno):
 def crea_excel(mov, investimenti, regole, banche):
     """Restituisce il contenuto del file, pronto da scaricare."""
     libro = Workbook()
-    anno = int(mov["Data"].max().year)
+    anno = date.today().year if mov.empty else int(mov["Data"].max().year)
     riepilogo(libro.active, anno)
     libro.active.title = "Riepilogo"
 
@@ -156,7 +158,7 @@ def crea_excel(mov, investimenti, regole, banche):
     formato(foglio, "J", "yyyy-mm-dd hh:mm:ss")
     for lettera in NASCOSTE:
         foglio.column_dimensions[lettera].hidden = True
-    ultima = foglio.max_row
+    ultima = max(2, foglio.max_row)
     tendina(foglio, f"C2:C{ultima}", f"Liste!$A$1:$A${len(TIPI)}")
     tendina(foglio, f"D2:D{ultima}", f"Liste!$B$1:$B${len(CATEGORIE)}")
     for cella in foglio["D"][1:]:
